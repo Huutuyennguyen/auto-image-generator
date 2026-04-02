@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Settings - Image Generator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h4 class="mb-4"><i class="bi bi-gear"></i> Settings</h4>
+
+        <div id="settingsLoading" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+
+        <form id="settingsForm" class="d-none" onsubmit="saveSettings(event)">
+
+            <!-- API Keys -->
+            <div class="card mb-4">
+                <div class="card-header"><h5 class="mb-0"><i class="bi bi-key"></i> API Keys</h5></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">OpenAI API Key</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="OPENAI_API_KEY"
+                                   placeholder="sk-...">
+                            <button class="btn btn-outline-secondary" type="button"
+                                    onclick="togglePassword(this)">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <small class="text-muted">For DALL-E 3 image generation</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">OpenArt API Key</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="OPENART_API_KEY"
+                                   placeholder="Your OpenArt API key">
+                            <button class="btn btn-outline-secondary" type="button"
+                                    onclick="togglePassword(this)">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Sheets -->
+            <div class="card mb-4">
+                <div class="card-header"><h5 class="mb-0"><i class="bi bi-file-earmark-spreadsheet"></i> Google Sheets</h5></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Sheet ID</label>
+                        <input type="text" class="form-control" id="GOOGLE_SHEET_ID"
+                               placeholder="From URL: docs.google.com/spreadsheets/d/SHEET_ID/edit">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Worksheet Name (tab)</label>
+                        <input type="text" class="form-control" id="GOOGLE_SHEET_NAME"
+                               placeholder="Sheet1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Service Account Credentials Path</label>
+                        <input type="text" class="form-control" id="GOOGLE_CREDENTIALS_PATH"
+                               placeholder="credentials.json">
+                        <small class="text-muted">Path to Google Service Account JSON key file</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image Settings -->
+            <div class="card mb-4">
+                <div class="card-header"><h5 class="mb-0"><i class="bi bi-aspect-ratio"></i> Image Settings</h5></div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Image Size</label>
+                            <select class="form-select" id="IMAGE_SIZE">
+                                <option value="1024x1024">1024 x 1024</option>
+                                <option value="1024x1792">1024 x 1792 (Portrait)</option>
+                                <option value="1792x1024">1792 x 1024 (Landscape)</option>
+                                <option value="512x512">512 x 512</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Images per Prompt</label>
+                            <input type="number" class="form-control" id="IMAGES_PER_PROMPT"
+                                   min="1" max="4" value="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Default Generator -->
+            <div class="card mb-4">
+                <div class="card-header"><h5 class="mb-0"><i class="bi bi-cpu"></i> Default Generator</h5></div>
+                <div class="card-body">
+                    <select class="form-select" id="GENERATOR">
+                        <option value="both">Both (OpenAI + OpenArt)</option>
+                        <option value="openai">OpenAI only</option>
+                        <option value="openart">OpenArt only</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Save -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-check-lg"></i> Save Settings
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-lg" onclick="loadSettings()">
+                    <i class="bi bi-arrow-counterclockwise"></i> Reset
+                </button>
+            </div>
+
+            <div id="settingsMsg" class="mt-3 d-none"></div>
+        </form>
+
+        <!-- Setup Guide -->
+        <div class="card mt-4">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-book"></i> Setup Guide</h5></div>
+            <div class="card-body">
+                <h6>1. Google Sheets Setup</h6>
+                <p class="text-muted">
+                    Your Google Sheet must have these columns: <code>collection</code>,
+                    <code>prompt</code>, <code>negative_prompt</code>, <code>style</code>
+                </p>
+                <h6>2. Google Service Account</h6>
+                <ol class="text-muted small">
+                    <li>Go to <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Google Cloud Console</a></li>
+                    <li>Create a Service Account &rarr; download JSON key</li>
+                    <li>Enable Google Sheets API</li>
+                    <li>Share your Google Sheet with the service account email</li>
+                    <li>Place the JSON key file in the project root as <code>credentials.json</code></li>
+                </ol>
+                <h6>3. API Keys</h6>
+                <p class="text-muted small">
+                    Get your OpenAI key from <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>.
+                    Get your OpenArt key from your OpenArt account settings.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', loadSettings);
+</script>
+{% endblock %}

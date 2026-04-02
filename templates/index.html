@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Image Generator{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+    <!-- Left Panel: Sheet Data -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-table"></i> Google Sheet Data</h5>
+                <button class="btn btn-sm btn-outline-light" id="btnRefreshSheet" onclick="loadSheetData()">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div id="sheetLoading" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted">Loading sheet data...</p>
+                </div>
+                <div id="sheetError" class="alert alert-danger m-3 d-none"></div>
+                <div id="sheetEmpty" class="text-center py-5 d-none">
+                    <i class="bi bi-inbox display-3 text-muted"></i>
+                    <p class="mt-2 text-muted">No data found. Check your Google Sheet settings.</p>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm mb-0 d-none" id="sheetTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="width:40px">
+                                    <input type="checkbox" class="form-check-input" id="selectAll" onchange="toggleSelectAll()">
+                                </th>
+                                <th style="width:40px">#</th>
+                                <th>Collection</th>
+                                <th>Prompt</th>
+                                <th>Negative Prompt</th>
+                                <th>Style</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sheetBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel: Controls -->
+    <div class="col-lg-4">
+
+        <!-- Generation Controls -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-sliders"></i> Generation Controls</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Generator</label>
+                    <select class="form-select" id="generatorSelect">
+                        <option value="both">Both (OpenAI + OpenArt)</option>
+                        <option value="openai">OpenAI (DALL-E 3)</option>
+                        <option value="openart">OpenArt</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Row Range</label>
+                    <div class="row g-2">
+                        <div class="col">
+                            <input type="number" class="form-control" id="rowStart" placeholder="From" min="1">
+                        </div>
+                        <div class="col-auto d-flex align-items-center">to</div>
+                        <div class="col">
+                            <input type="number" class="form-control" id="rowEnd" placeholder="To">
+                        </div>
+                    </div>
+                    <small class="text-muted">Leave empty to process all rows, or select rows from the table</small>
+                </div>
+                <button class="btn btn-primary w-100 btn-lg" id="btnGenerate" onclick="startGeneration()">
+                    <i class="bi bi-play-fill"></i> Start Generation
+                </button>
+            </div>
+        </div>
+
+        <!-- Progress Panel -->
+        <div class="card mb-4 d-none" id="progressCard">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-activity"></i> Progress</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-1">
+                    <span id="progressLabel">Starting...</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress mb-3" style="height: 8px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated"
+                         id="progressBar" role="progressbar" style="width: 0%"></div>
+                </div>
+                <div id="progressLog" class="log-container"></div>
+            </div>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="card d-none" id="previewCard">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-eye"></i> Latest Generated</h5>
+            </div>
+            <div class="card-body text-center" id="previewBody">
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', loadSheetData);
+</script>
+{% endblock %}
